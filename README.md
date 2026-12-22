@@ -143,48 +143,56 @@ Because the reusable workflow expands into multiple matrix jobs, it does not exp
 
 ### Composite Action Inputs
 
-| Input | Default | Description |
-| --- | --- | --- |
-| `module-name` | `""` | Plugin module import path (e.g. `nonebot_plugin_foo`). Auto-detected from `[tool.nonebot].plugins`, `project-link`, or a single `nonebot_plugin_*` directory when omitted. |
-| `project-link` | `""` | Distribution name (e.g. `nonebot-plugin-foo`). Defaults to `[project].name` in `pyproject.toml` (or the package name parsed from `package`). |
-| `package` | `.` | Local package spec passed to `uv pip install` when `install-command` is not set (e.g. `.`, `.[extra]`). |
-| `working-directory` | `.` | Repository subdirectory containing the plugin project. |
-| `python-version` | `3.12` | Python version installed and used by `uv`. |
-| `uv-version` | `""` | Version passed to `astral-sh/setup-uv`. When empty, `setup-uv` resolves it from `uv.toml`/`pyproject.toml` or installs the latest version. |
-| `uv-cache` | `true` | Enables the `astral-sh/setup-uv` cache. Accepts `true`, `false`, or `auto`. |
-| `editable` | `true` | Installs local package specs in editable mode (`-e`) when `install-command` is not set. |
-| `install-extra-args` | `""` | Extra arguments appended to `uv pip install` (e.g. `--extra-index-url URL`). |
-| `install-command` | `""` | Custom installation command executed with the created venv at the front of `PATH`. Overrides `package`, `editable`, and `install-extra-args`. |
-| `plugin-config` | `""` | Inline `.env.prod` content used while loading the plugin. Never written to `result.json` or the step summary. |
-| `plugin-config-file` | `""` | Path to a file appended to `.env.prod`, relative to `working-directory` unless absolute. Never written to `result.json` or the step summary. |
-| `registry-url` | `https://raw.githubusercontent.com/nonebot/registry/results/plugins.json` | URL of the NoneBot `plugins.json` registry used to map package dependencies to plugin module names. |
-| `load-dependencies` | `true` | Calls `require()` on detected, installed dependent NoneBot plugins after loading the target plugin. |
-| `check-optional-dependencies` | `false` | Installs all optional dependency groups from `[project.optional-dependencies]` in `pyproject.toml` and includes installed optional NoneBot plugins in the load check. Cannot be used with `install-command`. |
-| `timeout` | `600` | Timeout in seconds for Python installation, package installation, inspection, and plugin loading commands. |
-| `fail-on-error` | `true` | Fails the action when plugin loading fails. |
-| `summary` | `true` | Writes a GitHub Step Summary. |
+#### Plugin & Package
+
+- **`module-name`** *(default: `""`)* — Plugin module import path (e.g. `nonebot_plugin_foo`). Auto-detected from `[tool.nonebot].plugins`, `project-link`, or a single `nonebot_plugin_*` directory when omitted.
+- **`project-link`** *(default: `""`)* — Distribution name (e.g. `nonebot-plugin-foo`). Defaults to `[project].name` in `pyproject.toml`, or the package name parsed from `package`.
+- **`package`** *(default: `.`)* — Local package spec passed to `uv pip install` when `install-command` is not set (e.g. `.`, `.[extra]`).
+- **`working-directory`** *(default: `.`)* — Repository subdirectory containing the plugin project.
+
+#### Python & `uv` Environment
+
+- **`python-version`** *(default: `3.12`)* — Python version installed and used by `uv`.
+- **`uv-version`** *(default: `""`)* — Version passed to `astral-sh/setup-uv`. When empty, `setup-uv` resolves it from `uv.toml`/`pyproject.toml` or installs the latest version.
+- **`uv-cache`** *(default: `true`)* — Enables the `astral-sh/setup-uv` cache. Accepts `true`, `false`, or `auto`.
+
+#### Installation
+
+- **`editable`** *(default: `true`)* — Installs local package specs in editable mode (`-e`) when `install-command` is not set.
+- **`install-extra-args`** *(default: `""`)* — Extra arguments appended to `uv pip install` (e.g. `--extra-index-url URL`).
+- **`install-command`** *(default: `""`)* — Custom installation command executed with the created venv at the front of `PATH`. Overrides `package`, `editable`, and `install-extra-args`.
+
+#### Plugin Configuration & Dependencies
+
+- **`plugin-config`** *(default: `""`)* — Inline `.env.prod` content used while loading the plugin. Never written to `result.json` or the step summary.
+- **`plugin-config-file`** *(default: `""`)* — Path to a file appended to `.env.prod`, relative to `working-directory` unless absolute. Never written to `result.json` or the step summary.
+- **`registry-url`** *(default: [NoneBot registry `plugins.json`](https://raw.githubusercontent.com/nonebot/registry/results/plugins.json))* — URL of the NoneBot `plugins.json` registry used to map package dependencies to plugin module names.
+- **`load-dependencies`** *(default: `true`)* — Calls `require()` on detected, installed dependent NoneBot plugins after loading the target plugin.
+- **`check-optional-dependencies`** *(default: `false`)* — Installs all optional dependency groups from `[project.optional-dependencies]` in `pyproject.toml` and includes installed optional NoneBot plugins in the load check. Cannot be used with `install-command`.
+
+#### Execution & Reporting
+
+- **`timeout`** *(default: `600`)* — Timeout in seconds for Python installation, package installation, inspection, and plugin loading commands.
+- **`fail-on-error`** *(default: `true`)* — Fails the action when plugin loading fails.
+- **`summary`** *(default: `true`)* — Writes a GitHub Step Summary.
 
 ### Reusable Workflow Inputs & Secrets
 
 The reusable workflow accepts every composite action input above (with identical defaults), except it replaces `python-version` with `python-versions` and adds the `PLUGIN_CONFIG` secret:
 
-| Name | Type | Default | Description |
-| --- | --- | --- | --- |
-| `python-versions` | Input (string) | `'["3.12"]'` | JSON array of Python versions. Each entry runs as an independent matrix job. |
-| `PLUGIN_CONFIG` | Secret | `""` | Secret `.env.prod` content. Takes precedence over the `plugin-config` input. |
+- **`python-versions`** *(input, default: `'["3.12"]'`)* — JSON array of Python versions. Each entry runs as an independent matrix job.
+- **`PLUGIN_CONFIG`** *(secret, default: `""`)* — Secret `.env.prod` content. Takes precedence over the `plugin-config` input.
 
 ## Outputs
 
 Available from a composite action step:
 
-| Output | Description |
-| --- | --- |
-| `load` | `"true"` if the plugin loaded successfully, `"false"` otherwise. |
-| `run` | `"true"` if the isolated runner was reached, `"false"` if setup or installation failed beforehand. |
-| `version` | Installed plugin distribution version, if detected. |
-| `metadata` | Plugin metadata as compact JSON (`{}` when not detected). |
-| `result-file` | Absolute path to the generated `result.json` file. |
-| `test-env` | Resolved test environment, e.g. `python==3.12.13 nonebot2==2.5.0 pydantic==2.13.4`. |
+- **`load`** — `"true"` if the plugin loaded successfully, `"false"` otherwise.
+- **`run`** — `"true"` if the isolated runner was reached, `"false"` if setup or installation failed beforehand.
+- **`version`** — Installed plugin distribution version, if detected.
+- **`metadata`** — Plugin metadata as compact JSON (`{}` when not detected).
+- **`result-file`** — Absolute path to the generated `result.json` file.
+- **`test-env`** — Resolved test environment, e.g. `python==3.12.13 nonebot2==2.5.0 pydantic==2.13.4`.
 
 ## Result File
 
