@@ -238,7 +238,6 @@ print(json.dumps([
 def get_package_version(py: Path, package_name: str, timeout: int) -> str | None:
     code = r"""
 import importlib.metadata as metadata
-import json
 import sys
 name = sys.argv[1]
 try:
