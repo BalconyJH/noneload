@@ -12,7 +12,7 @@ For user-facing usage, inputs, outputs, and result JSON examples, see [README.md
 | `src/check_load.py`                | Standalone Python stdlib runner: provisions an isolated `uv` venv, installs the plugin, resolves registry deps, and runs load checks. |
 | `tests/test_check_load.py`         | Standard-library `unittest` suite verifying `src/check_load.py` helpers and contracts.                                                |
 | `.github/workflows/load-check.yml` | Reusable matrix workflow expanding `python-versions` and forwarding inputs and `PLUGIN_CONFIG` secret to `BalconyJH/noneload@v1`.     |
-| `.github/workflows/ci.yml`         | Continuous integration running the unit test suite across Python `3.12`, `3.13`, and `3.14`.                                          |
+| `.github/workflows/ci.yml`         | Continuous integration running the unit test suite across Python `3.12`, `3.13`, `3.14`, and `3.15`.                                  |
 | `.github/workflows/release.yml`    | Tag-triggered release workflow (`v*.*.*`): runs unit tests, updates the floating major tag `vX`, and creates a GitHub Release.        |
 | `README.md`                        | User documentation covering matrix/single-version usage, inputs, outputs, and `result.json` schema.                                   |
 | `CHANGELOG.md`                     | User-facing release history following the repository changelog rules.                                                                 |
@@ -25,6 +25,7 @@ For user-facing usage, inputs, outputs, and result JSON examples, see [README.md
 uv run --no-project --managed-python --python 3.12 python3 -m unittest discover -s tests -v
 uv run --no-project --managed-python --python 3.13 python3 -m unittest discover -s tests -v
 uv run --no-project --managed-python --python 3.14 python3 -m unittest discover -s tests -v
+uv run --no-project --managed-python --python 3.15 python3 -m unittest discover -s tests -v
 ```
 
 To smoke-test the runner locally against a plugin repository, run `src/check_load.py` from the plugin directory with `INPUT_*` environment variables (such as `INPUT_MODULE_NAME`, `INPUT_PYTHON_VERSION`, and `INPUT_FAIL_ON_ERROR`) and optionally `RUNNER_TEMP`.
